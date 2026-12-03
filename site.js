@@ -33,6 +33,7 @@ const DEFAULT_SITE_DATA = {
   showCardImages: true,
   teaser: {
     enabled: false,
+    showVideoWithoutTeaser: false,
     hideSpecialCards: false
   },
   homepageCountdown: {
@@ -961,6 +962,7 @@ const DEFAULT_SITE_DATA = {
   function normalizeTeaserSettings(settings) {
     return {
       enabled: settings?.enabled === true,
+      showVideoWithoutTeaser: settings?.showVideoWithoutTeaser === true,
       hideSpecialCards: settings?.hideSpecialCards === true
     };
   }
@@ -1022,9 +1024,11 @@ const DEFAULT_SITE_DATA = {
   function renderHomeVideo() {
     const section = document.querySelector('.home-video-section');
     if (section) {
-      section.hidden = !siteData.teaser.enabled
+      section.hidden = !(siteData.teaser.enabled || siteData.teaser.showVideoWithoutTeaser)
         || siteData.sectionVisibility['home-trailer'] === false;
     }
+    const notice = document.getElementById('homeVideoPreviewNotice');
+    if (notice) notice.hidden = !siteData.teaser.enabled;
   }
 
   function renderHomepageCountdown() {

@@ -3,6 +3,7 @@
     "showCardImages":  false,
     "teaser":  {
                     "enabled":  false,
+                    "showVideoWithoutTeaser":  true,
                     "hideSpecialCards":  true
                 },
     "homepageCountdown":  {
