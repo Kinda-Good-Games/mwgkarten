@@ -14,6 +14,7 @@
   <div class="nav-links">
     <a onclick="showPage('home')" id="nav-home">Startseite</a>
     <a onclick="showPage('news')" id="nav-news">News</a>
+    <a onclick="showPage('rules')" id="nav-rules">Spielregeln</a>
     <a onclick="showPage('cards')" id="nav-cards">Alle Karten</a>
     <a onclick="showPage('tournament')" id="nav-tournament" class="active">Turnier</a>
     <a onclick="showPage('spielen')" id="nav-spielen">Spielen</a>
@@ -22,7 +23,7 @@
 </nav>
 
 <div class="page visible" id="page-tournament">
-  <div class="tournament-page">
+  <div class="tournament-page" data-section-id="tournament-main">
     <p class="section-label">Schulturnier</p>
     <h2 class="section-title" id="tournamentTitle">Turnier-Brackets</h2>
     <div class="section-rule"></div>

@@ -1,0 +1,18 @@
+{
+  "posts": [
+    {
+      "id": "regeln",
+      "file": "Spielregeln.md",
+      "title": "Die Spielregeln des MWG Sammelkarten-Spiels",
+      "date": "2026-05-10",
+      "excerpt": "Die aktuellen Spielregeln des Spiels."
+    },
+    {
+      "id": "placeholder",
+      "file": "placeholder.md",
+      "title": "Platzhalter-Blogpost: Das MWG Sammelkarten-Spiel kommt bald!",
+      "date": "2026-05-05",
+      "excerpt": "Platzhalter-Text: Das MWG Sammelkarten-Spiel ist in Entwicklung und wird bald veröffentlicht."
+    }
+  ]
+}

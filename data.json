@@ -1,7 +1,8 @@
 {
     "contactEmail":  "abi2027.mwg@gmail.com",
+    "showCardImages":  false,
     "teaser":  {
-                    "enabled":  true,
+                    "enabled":  false,
                     "hideSpecialCards":  true
                 },
     "homepageCountdown":  {
@@ -10,6 +11,36 @@
                               "eventDate":  "2026-11-04T12:00:00+01:00",
                               "description":  "Der erste Verkauf an der Isa und Rosa! Sei dabei und sichere dir deine Karten!"
                           },
+    "sectionVisibility":  {
+                              "home-trailer":  true,
+                              "home-hero":  true,
+                              "home-sales-schedule":  true,
+                              "home-news-teaser":  true,
+                              "home-features":  true,
+                              "home-important-info":  true,
+                              "news-main":  true,
+                              "rules-main":  true, 
+                              "cards-main":  true,
+                              "tournament-main":  true,
+                              "spielen-main":  true,
+                              "order-heading":  false,
+                              "order-info":  false,
+                              "order-sales-schedule":  false,
+                              "order-products":  false,
+                              "order-form":  false,
+                              "pack-heading":  true,
+                              "pack-contents":  true
+                          },
+    "recurringSales":  {
+                           "enabled":  false,
+                           "daysOfWeek":  [
+                                              3,
+                                              4
+                                          ],
+                           "time":  "09:00",
+                           "timeZone":  "Europe/Berlin",
+                           "label":  "Nächster Kartenverkauf"
+                       },
     "statusEffects":  [
                           {
                               "id":  "beschäftigt",
@@ -495,7 +526,7 @@
                                    },
                                    {
                                        "path":  "cards/baseset/59_NEW.png",
-                                       "name":  "Aufr?umen",
+                                       "name":  "Aufräumen",
                                        "rarity":  "Normal",
                                        "type":  "Event",
                                        "teaser":  false
@@ -1049,7 +1080,85 @@
                          "price":  4.50,
                          "minQuantity":  1,
                          "maxQuantity":  50,
-                         "defaultQuantity":  1
+                         "defaultQuantity":  1,
+                         "packContents":  {
+                                               "setName":  "Set 1: Basis Set",
+                                               "slots":  [
+                                                             {
+                                                                 "label":  "Lehrkraftkarte",
+                                                                 "count":  1,
+                                                                 "cardType":  "Lehrkraft"
+                                                             },
+                                                             {
+                                                                 "label":  "Lehrkraftkarte",
+                                                                 "count":  1,
+                                                                 "cardType":  "Lehrkraft"
+                                                             },
+                                                             {
+                                                                 "label":  "Weitere Karte",
+                                                                 "count":  1,
+                                                                 "excludeType":  "Lehrkraft"
+                                                             },
+                                                             {
+                                                                 "label":  "Weitere Karte",
+                                                                 "count":  1,
+                                                                 "excludeType":  "Lehrkraft"
+                                                             },
+                                                             {
+                                                                 "label":  "Letzte Karte",
+                                                                 "count":  1,
+                                                                 "outcomes":  [
+                                                                                  {
+                                                                                      "label":  "Holo Normal (Lehrkräfte 1-33)",
+                                                                                      "probability":  0.75,
+                                                                                      "cardPaths":  [
+                                                                                                        "cards/baseset/1_NEW.png",
+                                                                                                        "cards/baseset/2_NEW.png",
+                                                                                                        "cards/baseset/3_NEW.png",
+                                                                                                        "cards/baseset/4_NEW.png",
+                                                                                                        "cards/baseset/5_NEW.png",
+                                                                                                        "cards/baseset/6_NEW.png",
+                                                                                                        "cards/baseset/7_NEW.png",
+                                                                                                        "cards/baseset/8_NEW.png",
+                                                                                                        "cards/baseset/9_NEW.png",
+                                                                                                        "cards/baseset/10_NEW.png",
+                                                                                                        "cards/baseset/11_NEW.png",
+                                                                                                        "cards/baseset/12_NEW.png",
+                                                                                                        "cards/baseset/13_NEW.png",
+                                                                                                        "cards/baseset/14_NEW.png",
+                                                                                                        "cards/baseset/15_NEW.png",
+                                                                                                        "cards/baseset/16_NEW.png",
+                                                                                                        "cards/baseset/17_NEW.png",
+                                                                                                        "cards/baseset/18_NEW.png",
+                                                                                                        "cards/baseset/19_NEW.png",
+                                                                                                        "cards/baseset/20_NEW.png",
+                                                                                                        "cards/baseset/21_NEW.png",
+                                                                                                        "cards/baseset/22_NEW.png",
+                                                                                                        "cards/baseset/23_NEW.png",
+                                                                                                        "cards/baseset/24_NEW.png",
+                                                                                                        "cards/baseset/25_NEW.png",
+                                                                                                        "cards/baseset/26_NEW.png",
+                                                                                                        "cards/baseset/27_NEW.png",
+                                                                                                        "cards/baseset/28_NEW.png",
+                                                                                                        "cards/baseset/29_NEW.png",
+                                                                                                        "cards/baseset/30_NEW.png",
+                                                                                                        "cards/baseset/31_NEW.png",
+                                                                                                        "cards/baseset/32_NEW.png",
+                                                                                                        "cards/baseset/33_NEW.png"
+                                                                                                    ]
+                                                                                  },
+                                                                                  {
+                                                                                      "label":  "Gold oder Full Art",
+                                                                                      "probability":  0.25,
+                                                                                      "rarities":  [
+                                                                                                       "Gold",
+                                                                                                       "Full Art"
+                                                                                                   ]
+                                                                                  }
+                                                                              ]
+                                                             }
+                                                         ]
+                                           }
                      },
                      {
                          "id":  "kartensammelhefte",

@@ -15,6 +15,7 @@
   <div class="nav-links">
     <a onclick="showPage('home')" id="nav-home">Startseite</a>
     <a onclick="showPage('news')" id="nav-news" class="active">News</a>
+    <a onclick="showPage('rules')" id="nav-rules">Spielregeln</a>
     <a onclick="showPage('cards')" id="nav-cards">Alle Karten</a>
     <a onclick="showPage('tournament')" id="nav-tournament">Turnier</a>
     <a onclick="showPage('spielen')" id="nav-spielen">Spielen</a>
@@ -23,12 +24,12 @@
 </nav>
 
 <div class="page visible" id="page-news">
-  <div class="news-page">
+  <div class="news-page" data-section-id="news-main">
     <p class="section-label">News</p>
     <h2 class="section-title news-page-title" id="newsPageTitle">Neuigkeiten</h2>
     <div class="section-rule"></div>
     <p class="news-page-intro">
-      Hier erscheinen alle News-Beiträge im Blog-Stil. Die Seite lädt ausgewählte Markdown-Dateien aus dem Ordner <code>blogs/</code> und zeigt sie nacheinander an.
+      Hier erscheinen alle News-Beiträge zu den Sammelkarten.
     </p>
     <div class="news-grid" id="newsGrid"></div>
     <div class="news-empty" id="newsEmpty" style="display:none;">

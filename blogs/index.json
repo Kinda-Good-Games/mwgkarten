@@ -1,18 +1,18 @@
 {
   "posts": [
     {
-      "id": "regeln",
-      "file": "Spielregeln.md",
-      "title": "Die Spielregeln des MWG Sammelkarten-Spiels",
-      "date": "2026-05-10",
-      "excerpt": "Die aktuellen Spielregeln des Spiels."
+      "id": "booster-packs-ausverkauft",
+      "file": "booster-packs-ausverkauft.md",
+      "title": "Booster-Packs bald wieder verfügbar",
+      "date": "2026-12-03",
+      "excerpt": "Unsere Booster-Packs sind derzeit ausverkauft. In 1–2 Wochen sind wieder neue Packs verfügbar."
     },
     {
-      "id": "placeholder",
-      "file": "placeholder.md",
-      "title": "Platzhalter-Blogpost: Das MWG Sammelkarten-Spiel kommt bald!",
-      "date": "2026-05-05",
-      "excerpt": "Platzhalter-Text: Das MWG Sammelkarten-Spiel ist in Entwicklung und wird bald veröffentlicht."
+      "id": "booster-packs",
+      "file": "booster-packs.md",
+      "title": "Ein Blick in die Booster-Packs",
+      "date": "2026-12-02",
+      "excerpt": "Fünf Karten, fünf Plätze und eine besondere Überraschung: So ist ein Booster-Pack aufgebaut."
     }
   ]
 }

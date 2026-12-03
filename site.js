@@ -7,6 +7,7 @@ function showPage(name) {
   const pageUrls = {
     home: 'index.html',
     news: 'news.html',
+    rules: 'rules.html',
     cards: 'cards.html',
     tournament: 'tournament.html',
     spielen: 'spielen.html',
@@ -29,6 +30,7 @@ function syncActiveNav() {
 
 const DEFAULT_SITE_DATA = {
   contactEmail: 'abi2027.mwg@outlook.de',
+  showCardImages: true,
   teaser: {
     enabled: false,
     hideSpecialCards: false
@@ -38,6 +40,33 @@ const DEFAULT_SITE_DATA = {
     eventName: 'Nächstes Karten-Event',
     eventDate: '2027-01-01T12:00:00+01:00',
     description: 'Die Zeit läuft.'
+  },
+  sectionVisibility: {
+    'home-trailer': true,
+    'home-hero': true,
+    'home-sales-schedule': true,
+    'home-news-teaser': true,
+    'home-features': true,
+    'home-important-info': true,
+    'news-main': true,
+    'rules-main': true,
+    'cards-main': true,
+    'tournament-main': true,
+    'spielen-main': true,
+    'order-heading': true,
+    'order-info': true,
+    'order-sales-schedule': true,
+    'order-products': true,
+    'order-form': true,
+    'pack-heading': true,
+    'pack-contents': true
+  },
+  recurringSales: {
+    enabled: false,
+    daysOfWeek: [2],
+    time: '09:00',
+    timeZone: 'Europe/Berlin',
+    label: 'Nächster Kartenverkauf'
   },
   statusEffects: [
     { id: 'inspiration', name: 'Inspiration' },
@@ -127,7 +156,28 @@ const DEFAULT_SITE_DATA = {
         price: 4.50,
         minQuantity: 1,
         maxQuantity: 50,
-        defaultQuantity: 1
+        defaultQuantity: 1,
+        packContents: {
+          setName: 'Set 1: Basis Set',
+          slots: [
+            { label: 'Lehrkraftkarte', count: 1, cardType: 'Lehrkraft' },
+            { label: 'Lehrkraftkarte', count: 1, cardType: 'Lehrkraft' },
+            { label: 'Weitere Karte', count: 1, excludeType: 'Lehrkraft' },
+            { label: 'Weitere Karte', count: 1, excludeType: 'Lehrkraft' },
+            {
+              label: 'Letzte Karte',
+              count: 1,
+              outcomes: [
+                {
+                  label: 'Holo Normal (Lehrkräfte 1–33)',
+                  probability: 0.75,
+                  cardPaths: Array.from({ length: 33 }, (_, index) => `cards/baseset/${index + 1}_NEW.png`)
+                },
+                { label: 'Gold oder Full Art', probability: 0.25, rarities: ['Gold', 'Full Art'] }
+              ]
+            }
+          ]
+        }
       }
     ]
   };
@@ -140,6 +190,7 @@ const DEFAULT_SITE_DATA = {
   let homeCarouselIndex = 0;
   let homeCarouselTimer;
   let homepageCountdownTimer;
+  let recurringSaleTimer;
   const blogState = {
     loaded: false,
     posts: []
@@ -544,7 +595,10 @@ const DEFAULT_SITE_DATA = {
       siteData = {
         ...DEFAULT_SITE_DATA,
         ...data,
+        showCardImages: data.showCardImages !== false,
         teaser: normalizeTeaserSettings(data.teaser),
+        sectionVisibility: normalizeSectionVisibility(data.sectionVisibility),
+        recurringSales: normalizeRecurringSales(data.recurringSales),
         rarities: normalizeRarities(data.rarities),
         statusEffects: normalizeStatusEffects(data.statusEffects),
         tournament: normalizeTournament(data.tournament),
@@ -555,7 +609,10 @@ const DEFAULT_SITE_DATA = {
     } catch (_) {
       siteData = {
         ...DEFAULT_SITE_DATA,
+        showCardImages: DEFAULT_SITE_DATA.showCardImages,
         teaser: normalizeTeaserSettings(DEFAULT_SITE_DATA.teaser),
+        sectionVisibility: normalizeSectionVisibility(DEFAULT_SITE_DATA.sectionVisibility),
+        recurringSales: normalizeRecurringSales(DEFAULT_SITE_DATA.recurringSales),
         rarities: normalizeRarities(DEFAULT_SITE_DATA.rarities),
         statusEffects: normalizeStatusEffects(DEFAULT_SITE_DATA.statusEffects),
         tournament: normalizeTournament(DEFAULT_SITE_DATA.tournament),
@@ -574,6 +631,7 @@ const DEFAULT_SITE_DATA = {
   }
 
   function applySiteData() {
+    renderConfiguredSections();
     const contactLink = document.getElementById('contactEmailLink');
     if (contactLink) {
       contactLink.href = `mailto:${siteData.contactEmail}`;
@@ -586,7 +644,318 @@ const DEFAULT_SITE_DATA = {
     renderHomeVideo();
     renderHomepageCountdown();
     renderTeaserNavigation();
+    renderRecurringSaleSchedule();
+    renderPackDetails();
     redirectRestrictedPreviewPage();
+  }
+
+  function normalizeSectionVisibility(settings) {
+    const defaults = DEFAULT_SITE_DATA.sectionVisibility;
+    const normalized = { ...defaults };
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return normalized;
+
+    Object.entries(settings).forEach(([sectionId, enabled]) => {
+      if (typeof enabled === 'boolean') normalized[sectionId] = enabled;
+    });
+    return normalized;
+  }
+
+  function normalizeRecurringSales(settings) {
+    const source = settings && typeof settings === 'object' && !Array.isArray(settings) ? settings : {};
+    const daysOfWeek = Array.isArray(source.daysOfWeek)
+      ? [...new Set(source.daysOfWeek.map(Number).filter(day => Number.isInteger(day) && day >= 0 && day <= 6))]
+      : [];
+    return {
+      enabled: source.enabled === true,
+      daysOfWeek,
+      time: String(source.time || ''),
+      timeZone: String(source.timeZone || 'Europe/Berlin'),
+      label: String(source.label || 'Nächster Kartenverkauf')
+    };
+  }
+
+  function renderRecurringSaleSchedule() {
+    if (recurringSaleTimer) {
+      clearInterval(recurringSaleTimer);
+      recurringSaleTimer = undefined;
+    }
+
+    const schedule = siteData.recurringSales;
+    const containers = document.querySelectorAll('[data-recurring-sale-schedule]');
+    if (!containers.length) return;
+
+    const isSectionEnabled = element =>
+      siteData.sectionVisibility[element.dataset.sectionId] !== false;
+    const render = () => {
+      containers.forEach(container => {
+        container.hidden = !schedule.enabled || !isSectionEnabled(container);
+        if (container.hidden) return;
+
+        const error = validateRecurringSaleSchedule(schedule);
+        if (error) {
+          container.innerHTML = `<p class="sale-schedule-error">${escapeHtml(error)}</p>`;
+          return;
+        }
+
+        const nextSale = getNextRecurringSale(schedule, new Date());
+        const recurrence = formatRecurringSaleDays(schedule.daysOfWeek);
+        const nextSaleLabel = new Intl.DateTimeFormat('de-DE', {
+          dateStyle: 'full',
+          timeStyle: 'short',
+          timeZone: schedule.timeZone
+        }).format(nextSale);
+
+        container.innerHTML = `
+          <p class="sale-schedule-kicker">${escapeHtml(schedule.label)}</p>
+          <p class="sale-schedule-next">${escapeHtml(nextSaleLabel)} Uhr</p>
+          <p class="sale-schedule-repeat">${escapeHtml(recurrence)} um ${escapeHtml(schedule.time)} Uhr (${escapeHtml(schedule.timeZone)})</p>
+        `;
+      });
+    };
+
+    render();
+    if (schedule.enabled) recurringSaleTimer = setInterval(render, 60000);
+  }
+
+  function validateRecurringSaleSchedule(schedule) {
+    if (!schedule.daysOfWeek.length) return 'Bitte mindestens einen Wochentag im Verkaufsplan eintragen.';
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.time)) {
+      return 'Die Verkaufszeit muss im Format HH:MM angegeben werden.';
+    }
+    try {
+      new Intl.DateTimeFormat('de-DE', { timeZone: schedule.timeZone });
+    } catch (error) {
+      return `Ungültige Zeitzone im Verkaufsplan: ${schedule.timeZone}`;
+    }
+    return '';
+  }
+
+  function getZonedDateParts(date, timeZone) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(date);
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return {
+      year: Number(values.year),
+      month: Number(values.month),
+      day: Number(values.day),
+      hour: Number(values.hour),
+      minute: Number(values.minute)
+    };
+  }
+
+  function getDateAtZonedTime(year, month, day, hour, minute, timeZone) {
+    const targetTime = Date.UTC(year, month - 1, day, hour, minute);
+    let timestamp = targetTime;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const local = getZonedDateParts(new Date(timestamp), timeZone);
+      const representedTime = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute);
+      const adjustment = targetTime - representedTime;
+      if (adjustment === 0) break;
+      timestamp += adjustment;
+    }
+    return new Date(timestamp);
+  }
+
+  function getNextRecurringSale(schedule, now) {
+    const localNow = getZonedDateParts(now, schedule.timeZone);
+    const [hour, minute] = schedule.time.split(':').map(Number);
+    const localToday = new Date(Date.UTC(localNow.year, localNow.month - 1, localNow.day));
+
+    for (let offset = 0; offset <= 7; offset += 1) {
+      const candidateDay = new Date(localToday);
+      candidateDay.setUTCDate(candidateDay.getUTCDate() + offset);
+      if (!schedule.daysOfWeek.includes(candidateDay.getUTCDay())) continue;
+
+      const candidate = getDateAtZonedTime(
+        candidateDay.getUTCFullYear(),
+        candidateDay.getUTCMonth() + 1,
+        candidateDay.getUTCDate(),
+        hour,
+        minute,
+        schedule.timeZone
+      );
+      if (candidate.getTime() >= now.getTime()) return candidate;
+    }
+    throw new Error('Could not calculate the next recurring sale.');
+  }
+
+  function formatRecurringSaleDays(daysOfWeek) {
+    const dayNames = daysOfWeek
+      .slice()
+      .sort((left, right) => left - right)
+      .map(day => new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(2024, 0, 7 + day))));
+    return dayNames.length === 1
+      ? `Jeden ${dayNames[0]}`
+      : `Jede Woche: ${dayNames.join(', ')}`;
+  }
+
+  function normalizePackContents(contents) {
+    if (!contents || typeof contents !== 'object' || Array.isArray(contents) || !Array.isArray(contents.slots)) return null;
+
+    const slots = contents.slots
+      .filter(slot => slot && typeof slot === 'object' && !Array.isArray(slot))
+      .map(slot => {
+        const count = Number(slot.count);
+        const normalized = {
+          label: String(slot.label || 'Kartenplatz'),
+          count: Number.isInteger(count) && count > 0 ? count : 0,
+          cardType: String(slot.cardType || ''),
+          excludeType: String(slot.excludeType || ''),
+          rarities: Array.isArray(slot.rarities) ? slot.rarities.map(String) : [],
+          cardPaths: Array.isArray(slot.cardPaths) ? slot.cardPaths.map(String) : [],
+          outcomes: Array.isArray(slot.outcomes)
+            ? slot.outcomes
+              .filter(outcome => outcome && typeof outcome === 'object' && !Array.isArray(outcome))
+              .map(outcome => ({
+                label: String(outcome.label || 'Kartenvariante'),
+                probability: Number(outcome.probability),
+                rarities: Array.isArray(outcome.rarities) ? outcome.rarities.map(String) : [],
+                cardPaths: Array.isArray(outcome.cardPaths) ? outcome.cardPaths.map(String) : []
+              }))
+            : []
+        };
+        return normalized;
+      });
+
+    const totalCards = slots.reduce((total, slot) => total + slot.count, 0);
+    const validSlots = slots.every(slot => slot.count > 0 && (
+      slot.outcomes.length === 0
+      || (slot.outcomes.every(outcome => Number.isFinite(outcome.probability)
+        && outcome.probability >= 0
+        && outcome.probability <= 1
+        && (outcome.rarities.length > 0 || outcome.cardPaths.length > 0))
+        && Math.abs(slot.outcomes.reduce((sum, outcome) => sum + outcome.probability, 0) - 1) < 0.0001)
+    ));
+    if (!validSlots || totalCards !== 5) return null;
+
+    return {
+      setName: String(contents.setName || ''),
+      slots
+    };
+  }
+
+  function renderPackDetails() {
+    const container = document.getElementById('packContents');
+    if (!container) return;
+
+    const productId = new URLSearchParams(window.location.search).get('product');
+    const product = siteData.products.find(item => item.id === productId);
+    const title = document.getElementById('packProductName');
+    const intro = document.getElementById('packContentsIntro');
+    if (!product || !product.packContents) {
+      if (title) title.textContent = 'Pack-Inhalt nicht verfügbar';
+      if (intro) intro.textContent = 'Für dieses Produkt sind keine Pack-Zusammensetzungen hinterlegt.';
+      container.innerHTML = '<p class="pack-empty">Wähle ein Produkt mit hinterlegtem Pack-Inhalt aus der Produktseite.</p>';
+      return;
+    }
+
+    if (title) title.textContent = product.name;
+    if (intro) {
+      intro.textContent = product.packContents.setName
+        ? `Zusammensetzung pro Pack aus ${product.packContents.setName}.`
+        : 'Zusammensetzung pro Pack aus den verfügbaren Sets.';
+    }
+    container.innerHTML = product.packContents.slots.map((slot, index) => {
+      const slotNumber = product.packContents.slots
+        .slice(0, index)
+        .reduce((sum, previous) => sum + previous.count, 0) + 1;
+      const positionNumbers = Array.from({ length: slot.count }, (_, positionIndex) => slotNumber + positionIndex);
+      const pools = slot.outcomes.length
+        ? slot.outcomes.map(outcome => {
+          const cards = getPackCardPool(product.packContents, outcome);
+          return renderPackOutcome(outcome, slot.count, cards, positionNumbers);
+        }).join('')
+        : renderPackCardPool(slot.count, getPackCardPool(product.packContents, slot), undefined, positionNumbers);
+      const slotEnd = slotNumber + slot.count - 1;
+      const positionLabel = slot.count === 1
+        ? `Kartenplatz ${slotNumber}`
+        : `Kartenplätze ${slotNumber}–${slotEnd}`;
+      return `
+        <article class="pack-slot">
+          <div class="pack-slot-head">
+            <span class="pack-slot-number">${escapeHtml(positionLabel)}</span>
+            <h3>${escapeHtml(slot.label)}</h3>
+          </div>
+          ${pools}
+        </article>
+      `;
+    }).join('');
+  }
+
+  function getPackCardPool(packContents, filter) {
+    let cards = siteData.sets
+      .filter(set => !packContents.setName || set.name === packContents.setName)
+      .flatMap(set => set.cards.map(card => ({ ...card, setName: set.name })));
+
+    if (filter.cardType) cards = cards.filter(card => card.type === filter.cardType);
+    if (filter.excludeType) cards = cards.filter(card => card.type !== filter.excludeType);
+    if (filter.rarities.length) cards = cards.filter(card => filter.rarities.includes(card.rarity));
+    if (filter.cardPaths.length) {
+      const cardPaths = new Set(filter.cardPaths);
+      cards = cards.filter(card => cardPaths.has(card.path));
+    }
+    return cards;
+  }
+
+  function renderPackOutcome(outcome, count, cards, positionNumbers) {
+    const perCardProbability = cards.length > 0 ? outcome.probability / cards.length : 0;
+    return `
+      <div class="pack-outcome">
+        <div class="pack-outcome-head">
+          <strong>${escapeHtml(outcome.label)}</strong>
+          <span>${new Intl.NumberFormat('de-DE', { style: 'percent', maximumFractionDigits: 2 }).format(outcome.probability)}</span>
+        </div>
+        ${renderPackCardPool(count, cards, perCardProbability, positionNumbers)}
+      </div>
+    `;
+  }
+
+  function renderPackCardPool(count, cards, explicitProbability, positionNumbers) {
+    if (!cards.length) {
+      return `<p class="pack-empty">Keine Karten mit dieser Auswahl hinterlegt. Füge passende Karten in <code>data.json</code> hinzu.</p>`;
+    }
+
+    const perCardProbability = explicitProbability === undefined
+      ? 1 / cards.length
+      : explicitProbability;
+    const probability = new Intl.NumberFormat('de-DE', {
+      style: 'percent',
+      maximumFractionDigits: 2
+    }).format(perCardProbability);
+    const countLabel = count === 1 ? '1 Karte' : `${count} Karten`;
+    const positionOdds = positionNumbers
+      .map(position => `Platz ${position}: ${probability}`)
+      .join(' · ');
+    const cardsList = cards
+      .slice()
+      .sort((left, right) => left.name.localeCompare(right.name))
+      .map(card => `
+        <li>
+          <span>${escapeHtml(card.name)} <small>${escapeHtml(card.type)} · ${escapeHtml(card.rarity)}${card.setName ? ` · ${escapeHtml(card.setName)}` : ''}</small></span>
+          <strong>${escapeHtml(positionOdds)}</strong>
+        </li>
+      `).join('');
+    return `
+      <p class="pack-pool-summary">${countLabel} · ${cards.length} mögliche Karten · für jede bestimmte Karte: ${escapeHtml(positionOdds)}</p>
+      <details class="pack-card-pool">
+        <summary>Kartenverteilung anzeigen (${cards.length})</summary>
+        <ul>${cardsList}</ul>
+      </details>
+    `;
+  }
+
+  function renderConfiguredSections() {
+    document.querySelectorAll('[data-section-id]').forEach(section => {
+      section.hidden = siteData.sectionVisibility[section.dataset.sectionId] === false;
+    });
   }
 
   function normalizeTeaserSettings(settings) {
@@ -599,18 +968,30 @@ const DEFAULT_SITE_DATA = {
   function renderTeaserNavigation() {
     const importantInfo = document.getElementById('homeImportantInfo');
     if (importantInfo) {
-      importantInfo.hidden = siteData.teaser.enabled;
+      importantInfo.hidden = siteData.teaser.enabled
+        || siteData.sectionVisibility['home-important-info'] === false;
     }
+
+    const orderSectionIds = [
+      'order-heading',
+      'order-info',
+      'order-sales-schedule',
+      'order-products',
+      'order-form'
+    ];
+    const orderPageDisabled = orderSectionIds.every(sectionId =>
+      siteData.sectionVisibility[sectionId] === false
+    );
 
     ['order', 'tournament', 'spielen'].forEach(pageName => {
       document.querySelectorAll(`#nav-${pageName}`).forEach(link => {
-        link.hidden = siteData.teaser.enabled;
+        link.hidden = siteData.teaser.enabled || (pageName === 'order' && orderPageDisabled);
       });
       const controls = pageName === 'order'
         ? document.querySelectorAll('.order-product-button')
         : document.querySelectorAll(`[onclick="showPage('${pageName}')"]`);
       controls.forEach(control => {
-        control.hidden = siteData.teaser.enabled;
+        control.hidden = siteData.teaser.enabled || (pageName === 'order' && orderPageDisabled);
       });
     });
   }
@@ -630,13 +1011,20 @@ const DEFAULT_SITE_DATA = {
     return siteData.teaser.hideSpecialCards && ['Full Art', 'Gold'].includes(card.rarity);
   }
 
+  function shouldHideCardImage(card) {
+    return !siteData.showCardImages || isHiddenSpecialCard(card);
+  }
+
   function getDisplayCards(sets) {
     return sets.flatMap(set => set.cards.filter(card => isTeaserCard(card)));
   }
 
   function renderHomeVideo() {
     const section = document.querySelector('.home-video-section');
-    if (section) section.hidden = !siteData.teaser.enabled;
+    if (section) {
+      section.hidden = !siteData.teaser.enabled
+        || siteData.sectionVisibility['home-trailer'] === false;
+    }
   }
 
   function renderHomepageCountdown() {
@@ -675,9 +1063,11 @@ const DEFAULT_SITE_DATA = {
     const whirl = document.getElementById('homeCardWhirl');
     if (!whirl) return;
 
+    whirl.innerHTML = '';
+    if (!siteData.showCardImages) return;
+
     const cards = getDisplayCards(siteData.sets)
       .filter(card => card.path && !isHiddenSpecialCard(card));
-    whirl.innerHTML = '';
     if (cards.length === 0) return;
 
     const viewportWidth = window.innerWidth;
@@ -724,7 +1114,7 @@ const DEFAULT_SITE_DATA = {
 
     homeCarouselCards = siteData.sets
       .flatMap(set => set.cards
-        .filter(card => isTeaserCard(card) && !isHiddenSpecialCard(card))
+        .filter(card => isTeaserCard(card))
         .map(card => ({ ...card, setName: set.name })));
     track.innerHTML = '';
     dots.innerHTML = '';
@@ -741,7 +1131,7 @@ const DEFAULT_SITE_DATA = {
       slide.setAttribute('aria-label', `${index + 1} von ${homeCarouselCards.length}: ${card.name}`);
       slide.innerHTML = `
         <div class="home-carousel-image-wrap">
-          ${isHiddenSpecialCard(card)
+          ${shouldHideCardImage(card)
             ? '<div class="home-carousel-hidden" aria-label="Kartenbild verborgen">Bild verborgen</div>'
             : `<img src="${escapeHtml(getCardPreviewPath(card.path))}" alt="${escapeHtml(card.name)}" loading="${index === homeCarouselIndex ? 'eager' : 'lazy'}" decoding="async" />`}
         </div>
@@ -1184,7 +1574,8 @@ const DEFAULT_SITE_DATA = {
           price: Number.isFinite(Number(product.price)) ? Math.max(0, Number(product.price)) : 0,
           minQuantity,
           maxQuantity,
-          defaultQuantity: Math.min(maxQuantity, Math.max(minQuantity, defaultQuantity))
+          defaultQuantity: Math.min(maxQuantity, Math.max(minQuantity, defaultQuantity)),
+          packContents: normalizePackContents(product.packContents)
         };
       });
     return normalized.length > 0 ? normalized : DEFAULT_SITE_DATA.products;
@@ -1250,6 +1641,7 @@ const DEFAULT_SITE_DATA = {
             <div>
               <div class="product-card-name">${product.name}</div>
               <div class="product-card-description">${product.description}</div>
+              ${product.packContents ? `<a class="product-card-details-link" href="packs.html?product=${escapeHtml(encodeURIComponent(product.id))}">Pack-Inhalt &amp; Wahrscheinlichkeiten ansehen →</a>` : ''}
             </div>
             <div class="product-card-badge">${product.unitLabel}</div>
           </div>
@@ -1542,12 +1934,15 @@ const DEFAULT_SITE_DATA = {
 
   function renderCards(sets) {
     const grid = document.getElementById('cardsGrid');
+    const previewNotice = document.getElementById('cardsPreviewNotice');
     const placeholder = document.getElementById('cardsPlaceholder');
     const search = (document.getElementById('cardSearch')?.value || '').toLowerCase();
     const collectionFilter = document.getElementById('cardCollectionFilter')?.value || 'all';
     const typeFilter = document.getElementById('cardTypeFilter')?.value || 'all';
     const ownedOnly = Boolean(document.getElementById('cardOwnedOnlyFilter')?.checked);
     const favoriteOnly = Boolean(document.getElementById('cardFavoriteOnlyFilter')?.checked);
+    grid.classList.toggle('cards-grid-text-only', !siteData.showCardImages);
+    if (previewNotice) previewNotice.hidden = !siteData.showCardImages;
     const normalizedSets = normalizeSets(sets).map(set => ({
       ...set,
       cards: set.cards.filter(card => isTeaserCard(card))
@@ -1610,21 +2005,45 @@ const DEFAULT_SITE_DATA = {
         item.dataset.favorite = cardStatus.favorite ? 'true' : 'false';
         item.style.setProperty('--rarity-color', rarityConfig.borderColor);
         item.style.setProperty('--rarity-glow', rarityConfig.glowColor);
-        item.innerHTML = `
-          ${isHiddenSpecialCard(card)
-            ? '<div class="card-item-hidden-image" aria-label="Kartenbild verborgen">Bild verborgen. Diese Karte ist in Booster-Packs erhältlich.</div>'
-            : `<img src="${getCardPreviewPath(card.path)}" alt="${escapeHtml(card.name)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"/>`}
-          <div class="card-item-top-row">
-            <span class="card-item-type-badge">${escapeHtml(card.type || 'Event')}</span>
-            <div class="card-item-top-actions">
-              <button type="button" class="card-item-owned-marker" data-action="owned" aria-pressed="${cardStatus.owned ? 'true' : 'false'}" title="Als erhalten markieren">${cardStatus.owned ? '✓' : '○'}</button>
-              <button type="button" class="card-item-favorite-marker" data-action="favorite" aria-pressed="${cardStatus.favorite ? 'true' : 'false'}" title="Favorit markieren">${cardStatus.favorite ? '★' : '☆'}</button>
-            </div>
-          </div>
-          <div class="card-item-label">
-            <span class="card-item-name">${card.name}</span>
-            <span class="card-item-rarity">${card.rarity || 'Normal'}</span>
+        const statusBadges = [
+          cardStatus.owned
+            ? '<span class="card-status-badge card-status-badge-owned" title="Erhalten"><span aria-hidden="true">✓</span> Erhalten</span>'
+            : '',
+          cardStatus.favorite
+            ? '<span class="card-status-badge card-status-badge-favorite" title="Favorit"><span aria-hidden="true">★</span> Favorit</span>'
+            : ''
+        ].join('');
+        const actionsMarkup = `
+          <div class="card-item-top-actions">
+            <button type="button" class="card-item-owned-marker" data-action="owned" aria-pressed="${cardStatus.owned ? 'true' : 'false'}" title="Als erhalten markieren">${cardStatus.owned ? '✓' : '○'}</button>
+            <button type="button" class="card-item-favorite-marker" data-action="favorite" aria-pressed="${cardStatus.favorite ? 'true' : 'false'}" title="Favorit markieren">${cardStatus.favorite ? '★' : '☆'}</button>
           </div>`;
+        if (!siteData.showCardImages) {
+          item.innerHTML = `
+            <div class="card-catalogue-info">
+              <span class="card-item-name">${escapeHtml(card.name)}</span>
+              <div class="card-catalogue-details">
+                <span class="card-catalogue-type">${escapeHtml(card.type || 'Event')}</span>
+                <span class="card-item-rarity">${escapeHtml(card.rarity || 'Normal')}</span>
+                ${statusBadges ? `<span class="card-item-status-indicators">${statusBadges}</span>` : ''}
+              </div>
+            </div>
+            ${actionsMarkup}`;
+        } else {
+          item.innerHTML = `
+            ${shouldHideCardImage(card)
+              ? '<div class="card-item-hidden-image" aria-label="Kartenbild verborgen">Kartenbild verborgen</div>'
+              : `<img src="${getCardPreviewPath(card.path)}" alt="${escapeHtml(card.name)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"/>`}
+            <div class="card-item-top-row">
+              <span class="card-item-type-badge">${escapeHtml(card.type || 'Event')}</span>
+              ${actionsMarkup}
+            </div>
+            ${statusBadges ? `<div class="card-item-status-indicators">${statusBadges}</div>` : ''}
+            <div class="card-item-label">
+              <span class="card-item-name">${escapeHtml(card.name)}</span>
+              <span class="card-item-rarity">${escapeHtml(card.rarity || 'Normal')}</span>
+            </div>`;
+        }
 
         const ownedToggle = item.querySelector('[data-action="owned"]');
         const favoriteToggle = item.querySelector('[data-action="favorite"]');
@@ -1644,7 +2063,7 @@ const DEFAULT_SITE_DATA = {
         }
 
         item.addEventListener('click', () => {
-          if (isHiddenSpecialCard(card)) return;
+          if (shouldHideCardImage(card)) return;
           openLightbox({
             src: card.path,
             name: card.name,

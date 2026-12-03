@@ -90,6 +90,14 @@ Die Kartenränder werden je Rarität aus `rarities` eingefärbt. Dort kannst du 
 Wenn `enabled` auf `true` steht, werden nur Karten mit `"teaser": true` angezeigt und das Startseitenvideo wird eingeblendet. Bei `false` werden alle Karten angezeigt und das Video ausgeblendet. Mit `hideSpecialCards` kannst du die Bilder von Karten der Seltenheiten `Full Art` und `Gold` verbergen; die Karten selbst bleiben mit Namen und Details sichtbar.
 Während der Vorschau werden die Seiten `Produkte bestellen`, `Turnier` und `Spielen` vollständig deaktiviert und sind nicht erreichbar. Die wichtige Info zur Ausgabe an der Schule auf der Startseite wird dann ebenfalls ausgeblendet.
 
+Mit der globalen Option `showCardImages` in `data.json` kannst du alle Kartenbilder auf der Website aus- oder einblenden:
+
+```json
+"showCardImages": false
+```
+
+Bei `false` wechselt die Kartenübersicht in einen kompakten Textkatalog mit Namen, Typ und Seltenheit; die Kartenbilder werden nicht geladen. Setze den Wert auf `true`, um die normale Bildansicht wiederherzustellen. Die separate Option `teaser.hideSpecialCards` kann weiterhin Gold- und Full-Art-Bilder ausblenden.
+
 ## Countdown auf der Startseite
 
 In `data.json` kannst du auf der Startseite einen Countdown für ein Ereignis einblenden:
@@ -104,6 +112,54 @@ In `data.json` kannst du auf der Startseite einen Countdown für ein Ereignis ei
 ```
 
 Setze `enabled` auf `false`, um den Countdown auszublenden. `eventDate` verwendet das ISO-Format mit Datum, Uhrzeit und Zeitzone. Angezeigt werden die verbleibenden Tage, Stunden, Minuten und Sekunden.
+
+## Seitenbereiche ein- und ausblenden
+
+Über `sectionVisibility` in `data.json` kannst du jeden markierten Seitenbereich unabhängig ein- oder ausblenden. Setze den Wert für einen Bereich auf `false`, um den gesamten Bereich samt Überschrift und Inhalt zu verbergen:
+
+```json
+"sectionVisibility": {
+  "home-trailer": true,
+  "home-hero": true,
+  "home-sales-schedule": true,
+  "home-news-teaser": true,
+  "home-features": true,
+  "home-important-info": true,
+  "news-main": true,
+  "rules-main": true,
+  "cards-main": true,
+  "tournament-main": true,
+  "spielen-main": true,
+  "order-heading": true,
+  "order-info": true,
+  "order-sales-schedule": true,
+  "order-products": true,
+  "order-form": true,
+  "pack-heading": true,
+  "pack-contents": true
+}
+```
+
+Zum Beispiel blendet `"home-features": false` den gesamten Abschnitt „Was steckt dahinter?“ auf der Startseite aus. Nicht aufgeführte Bereiche bleiben sichtbar.
+Wenn alle Bereiche `order-heading`, `order-info`, `order-sales-schedule`, `order-products` und `order-form` auf `false` stehen, wird außerdem der Link „Produkte bestellen“ in der Navigation sowie die Bestell-Schaltflächen auf der Startseite ausgeblendet.
+
+Die Spielregeln stehen auf einer eigenen Seite (`rules.html`), die über „Spielregeln“ in der Navigation erreichbar ist. Die Zusammenfassung kennzeichnet die zugrunde liegende Version 2026.2.2 als vorläufig.
+
+## Wiederkehrende Verkaufstermine
+
+Mit `recurringSales` lässt sich ein wiederkehrender Verkaufstermin auf der Start- und Bestellseite anzeigen. Die Wochentage verwenden `0` für Sonntag bis `6` für Samstag. Die Uhrzeit ist im 24-Stunden-Format; die Zeitzone berücksichtigt auch die Sommerzeit:
+
+```json
+"recurringSales": {
+  "enabled": true,
+  "daysOfWeek": [2],
+  "time": "09:00",
+  "timeZone": "Europe/Berlin",
+  "label": "Nächster Kartenverkauf"
+}
+```
+
+Das Beispiel zeigt jeden Dienstag um 09:00 Uhr den nächsten Termin. Der Eintrag ist in der aktuellen Konfiguration zunächst deaktiviert, bis ein tatsächlicher Verkaufstermin feststeht. Diese Anzeige informiert über Termine, sie öffnet oder schließt nicht das Bestellformular.
 
 ## Turnierseite
 
@@ -210,6 +266,8 @@ Jedes Produkt braucht mindestens diese Felder:
 
 `id` wird intern verwendet, `name` erscheint im Formular, `description` erklärt das Produkt, `unitLabel` steuert die Mengenanzeige und `price` ist der Stückpreis in Euro.
 
+Für Booster-Produkte kann zusätzlich `packContents` mit fünf einzelnen Kartenplätzen hinterlegt werden. Die Produktkarte verlinkt dann auf eine Unterseite mit den Kartenpools und Wahrscheinlichkeiten für eine bestimmte Karte auf einem bestimmten Kartenplatz. Die Booster-Konfiguration in `data.json` zeigt zwei Lehrkraftkarten, zwei weitere Karten und einen letzten Platz mit 75 % Holo Normal und 25 % Gold/Full Art. Ein Pool kann über `cardPaths` bestimmte Karten als Varianten aufnehmen, ohne deren Seltenheit im Kartenalbum zu ändern. Im Beispiel enthält Holo Normal die Lehrkraftkarten 1–33 als Holo-Varianten ihrer normalen Karten. Die Einzelkarten-Chancen setzen eine gleichmäßige Auswahl aus den jeweiligen passenden Karten voraus.
+
 ---
 
 ## Bestellformular
@@ -224,7 +282,7 @@ Im Warenkorb werden außerdem die Gesamtkosten der Bestellung angezeigt.
 
 ## Hosting
 
-Die Website besteht aus einer einzigen HTML-Datei — kein Server nötig.  
-Einfach `index.html` + den Ordner `cards/` auf einen Webspace hochladen, fertig.
+Die Website besteht aus statischen HTML-, CSS-, JavaScript- und JSON-Dateien — kein Server nötig.
+Lade die HTML-Seiten, `site.css`, `site.js`, `data.json` und die benötigten Asset-Ordner gemeinsam auf einen Webspace.
 
 Kostenlose Optionen: **GitHub Pages**, **Netlify**, **Vercel**.

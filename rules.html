@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spielregeln | Das MWG Sammelkarten-Spiel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body data-page="rules">
+<nav>
+  <a class="nav-logo" href="index.html">MWG <span>Karten</span></a>
+  <div class="nav-links">
+    <a href="index.html">Startseite</a>
+    <a href="news.html">News</a>
+    <a href="rules.html" id="nav-rules" class="active">Spielregeln</a>
+    <a href="cards.html">Alle Karten</a>
+    <a href="tournament.html">Turnier</a>
+    <a href="spielen.html">Spielen</a>
+    <a href="order.html" id="nav-order">Produkte bestellen</a>
+  </div>
+</nav>
+
+<main class="page visible">
+  <div class="rules-page" data-section-id="rules-main">
+    <header class="rules-heading">
+      <p class="section-label">MWG-Sammelkartenspiel · Version 2026.2.2</p>
+      <h1 class="section-title">Spielregeln</h1>
+      <div class="section-rule"></div>
+      <p class="rules-lead">Das Wichtigste zum Spielaufbau, zu deinem Zug, den Karten und den Statuseffekten.</p>
+    </header>
+
+    <aside class="rules-draft-notice" role="note">
+      <strong>Vorläufige Regeln</strong>
+      <p>Diese Zusammenfassung basiert auf der offiziellen Regelversion 2026.2.2. Das Regelwerk ist laut Herausgebern noch in Arbeit und kann sich ändern. Bei Widersprüchen oder offenen Fragen gilt die aktuelle Fassung des offiziellen Regelwerks.</p>
+    </aside>
+
+    <div class="rules-layout">
+      <nav class="rules-toc" aria-label="Inhaltsverzeichnis">
+        <h2>Inhalt</h2>
+        <a href="#kurzfassung">Kurzfassung</a>
+        <a href="#aufbau">Spielaufbau</a>
+        <a href="#zug">Der Zug</a>
+        <a href="#sonderregeln">Sonderregeln</a>
+        <a href="#lehrkraefte">Lehrkräfte</a>
+        <a href="#kartenarten">Weitere Kartenarten</a>
+        <a href="#deck">Deckaufbau</a>
+        <a href="#zahlen">Zahlen und Kosten</a>
+        <a href="#dauer">Effektdauer</a>
+        <a href="#statuseffekte">Statuseffekte</a>
+      </nav>
+
+      <div class="rules-content">
+        <section class="rules-section" id="kurzfassung">
+          <h2>Die Regeln in Kürze</h2>
+          <p>Zwei Stufen sammeln Geld für ihren Abiball. Beide wollen denselben Platz reservieren; nur eine kann ihn bekommen. Gewinne, indem du zuerst <strong>10.000&nbsp;€</strong> sammelst.</p>
+          <div class="rules-summary-grid">
+            <article><span>Spielziel</span><strong>10.000&nbsp;€ erreichen</strong></article>
+            <article><span>Deckgröße</span><strong>Genau 40 Karten</strong></article>
+            <article><span>Start-Hand</span><strong>6 Karten</strong></article>
+            <article><span>Aktive Lehrkräfte</span><strong>Maximal 5</strong></article>
+          </div>
+        </section>
+
+        <section class="rules-section" id="aufbau">
+          <h2>Spielaufbau</h2>
+          <ol>
+            <li>Beide Spieler mischen ihr jeweiliges Deck und legen es bereit.</li>
+            <li>Bestimmt, wer beginnt, zum Beispiel durch einen Münzwurf.</li>
+            <li>Beide Spieler ziehen 6 Karten.</li>
+            <li>Hat ein Spieler keine Lehrkraft auf der Hand, kann er einen Mulligan nehmen. Details stehen unter <a href="#sonderregeln">Sonderregeln</a>.</li>
+          </ol>
+          <p>Ein Deck besteht aus Lehrkraft-, Item-, Sabotage-, Event- und Raumkarten.</p>
+        </section>
+
+        <section class="rules-section" id="zug">
+          <h2>Der Zug</h2>
+          <p>Im normalen Zug werden diese Schritte der Reihe nach ausgeführt:</p>
+          <ol class="rules-turn-steps">
+            <li><strong>Beiträge einsammeln:</strong> Erhalte nacheinander den Beitrag aller deiner aktiven Lehrkräfte.</li>
+            <li><strong>Karte ziehen:</strong> Ziehe eine Karte von deinem Deck.</li>
+            <li><strong>Eine Aktion wählen:</strong> Du kannst eine Lehrkraft anstellen (höchstens eine pro Zug), eine Raumkarte ausspielen, Items verwenden, Sabotagekarten ausspielen, eine Lehrkraft kündigen oder eine Lehrkraftfähigkeit verwenden.</li>
+            <li><strong>Event spielen:</strong> Spiele am Ende deines Zuges eine Eventkarte.</li>
+          </ol>
+          <div class="rules-callout">
+            <strong>Erster Zug des Startspielers</strong>
+            <p>Der Spieler, der zuerst am Zug ist, darf in diesem ersten Zug nur Lehrkraftkarten ausspielen. Er zieht keine Karte und führt keine weiteren Aktionen aus.</p>
+          </div>
+        </section>
+
+        <section class="rules-section" id="sonderregeln">
+          <h2>Sonderregeln</h2>
+          <h3>Mulligan</h3>
+          <p>Hat ein Spieler unter seinen ersten 6 Karten keine Lehrkraft, darf er seine Hand dem Gegner zeigen, die Karten zurück ins Deck mischen und erneut 6 Karten ziehen. Das darf wiederholt werden, bis mindestens eine Lehrkraft auf der Hand ist.</p>
+          <p>Sobald beide Spieler mit dem Neuziehen fertig sind, darf jeder Spieler für jedes Mal, das der Gegner einen Mulligan genommen hat, eine zusätzliche Karte ziehen.</p>
+          <h3>Leeres Deck</h3>
+          <p>Kann ein Spieler zu Beginn seines Zuges keine Karte mehr ziehen, verliert er das Spiel.</p>
+        </section>
+
+        <section class="rules-section" id="lehrkraefte">
+          <h2>Lehrkräfte</h2>
+          <h3>Ausspielen</h3>
+          <ul>
+            <li>Du darfst höchstens eine Lehrkraft pro Zug ausspielen.</li>
+            <li>Es dürfen höchstens 5 deiner Lehrkräfte gleichzeitig aktiv auf dem Spielbrett liegen. Karteneffekte können diese Anzahl verändern.</li>
+            <li>Dieselbe Lehrkraft darf nicht mehrfach ausgespielt werden.</li>
+            <li>Eine ausgespielte Lehrkraft ist aktiv und bleibt auf dem Spielbrett, bis sie entfernt wird.</li>
+          </ul>
+          <h3>Entfernen und Kündigen</h3>
+          <p>Lehrkräfte können durch Karteneffekte entfernt oder vom eigenen Spieler gekündigt werden. Eine verbeamtete Lehrkraft darf nicht von ihrem Besitzer entfernt werden.</p>
+          <p>Eine Lehrkraft kann während des eigenen Zuges für <strong>1.500&nbsp;€</strong> gekündigt werden. Verbeamtete Lehrkräfte können nicht gekündigt werden.</p>
+          <h3>Beiträge und Fähigkeiten</h3>
+          <ul>
+            <li><strong>Beitrag:</strong> Zu Beginn deines Zuges erhältst du den Beitrag aller deiner aktiven Lehrkräfte.</li>
+            <li><strong>Primäre Fähigkeit:</strong> Sie ist aktiv oder passiv. Eine aktive Fähigkeit darf innerhalb eines Zuges höchstens einmal verwendet werden. Passive Fähigkeiten wirken, solange die Karte aktiv ist, bei einem bestimmten Ereignis oder zu einem festgelegten Zeitpunkt.</li>
+            <li><strong>Spezialfähigkeit:</strong> Sie kann einmal verwendet werden, nachdem die Lehrkraft aktiv geworden ist. Wird die Karte entfernt und später erneut ausgespielt, kann ihre Spezialfähigkeit erneut verwendet werden.</li>
+          </ul>
+        </section>
+
+        <section class="rules-section" id="kartenarten">
+          <h2>Weitere Kartenarten</h2>
+          <h3>Item- und Sabotagekarten</h3>
+          <p>Items und Sabotagen können dir selbst oder deinem Gegner helfen beziehungsweise ihn beeinträchtigen. Laut Regelwerk können diese Karten beliebig oft gespielt werden; beachte dabei die Aktionsauswahl im Zug und die jeweiligen Kartentexte.</p>
+          <h3>Eventkarten</h3>
+          <p>Events sind besonders starke Item- oder Sabotagekarten. Sie können nur am Ende deines Zuges gespielt werden.</p>
+          <h3>Raumkarten</h3>
+          <p>Raumkarten gehören zum Deck. Im Zugablauf ist das Ausspielen von Klassenraumkarten als Aktion aufgeführt; beachte für die Wirkung den Kartentext.</p>
+        </section>
+
+        <section class="rules-section" id="deck">
+          <h2>Deckaufbau</h2>
+          <ul>
+            <li>Ein Deck enthält genau <strong>40 Karten</strong>.</li>
+            <li>Jede einzelne Karte darf höchstens <strong>4-mal</strong> im Deck vorkommen.</li>
+          </ul>
+        </section>
+
+        <section class="rules-section" id="zahlen">
+          <h2>Zahlen und Kosten</h2>
+          <h3>Du musst zahlen</h3>
+          <p>Muss der aktive Spieler einen Betrag zahlen, darf er die entsprechende Karte, Fähigkeit oder den Effekt nur verwenden, wenn er den vollständigen Betrag bezahlen kann.</p>
+          <h3>Der Gegner muss zahlen</h3>
+          <p>Du darfst einen Effekt verwenden, der deinen Gegner zum Zahlen auffordert, auch wenn dieser nicht genug Geld hat. Er kann dabei nicht unter 0&nbsp;€ fallen und zahlt höchstens sein gesamtes verfügbares Geld.</p>
+        </section>
+
+        <section class="rules-section" id="dauer">
+          <h2>Effektdauer und Züge</h2>
+          <p>Ein Zug meint den vollständigen Zug eines bestimmten Spielers. Bei einem Effekt, der X Züge dauert, werden nur die Züge des Spielers gezählt, dem der Effekt zugeordnet ist. Der Effekt bleibt auch während der Züge des anderen Spielers aktiv.</p>
+          <p>Beginnt ein Effekt während des Zuges des betroffenen Spielers, zählt dieser Zug bereits mit. Eine Dauer, die nicht angegeben ist, gilt bei Statuseffekten als unbeschränkt.</p>
+        </section>
+
+        <section class="rules-section" id="statuseffekte">
+          <h2>Statuseffekte</h2>
+          <p>Lehrkräfte können durch Karten oder Fähigkeiten Statuseffekte erhalten. Eine angegebene Dauer begrenzt den Effekt; ohne Dauer bleibt er unbeschränkt aktiv.</p>
+          <div class="rules-table-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr><th>Status</th><th>Wirkung</th><th>Art</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Beschäftigt</th><td>Gibt keinen Beitrag ab und kann keine Fähigkeiten verwenden.</td><td>Negativ</td></tr>
+                <tr><th scope="row">Eingeschüchtert</th><td>Kann keine Spezialfähigkeiten verwenden.</td><td>Negativ</td></tr>
+                <tr><th scope="row">Müde</th><td>Kann keine Passivfähigkeiten verwenden.</td><td>Negativ</td></tr>
+                <tr><th scope="row">Gestresst</th><td>Kann durch Beiträge und Fähigkeiten kein Geld erzeugen.</td><td>Negativ</td></tr>
+                <tr><th scope="row">Verwirrt</th><td>Gibt den Beitrag stattdessen an den Gegner ab.</td><td>Negativ</td></tr>
+                <tr><th scope="row">Motiviert</th><td>Ziehe zu Beginn deines Zuges für jede motivierte Lehrkraft eine zusätzliche Karte.</td><td>Positiv</td></tr>
+                <tr><th scope="row">Inspiriert</th><td>Gibt ihren Beitrag zu Beginn deines Zuges zweimal ab.</td><td>Positiv</td></tr>
+                <tr><th scope="row">Im Mittelpunkt</th><td>Hat ein Spieler Lehrkräfte im Mittelpunkt, kann der Gegner nur diese als Ziel wählen.</td><td>Neutral</td></tr>
+                <tr><th scope="row">Distanzunterricht</th><td>Immun gegen alle Statuseffekte; bereits aktive Statuseffekte werden entfernt.</td><td>Neutral</td></tr>
+                <tr><th scope="row">Geschützt</th><td>Kann nicht durch Sabotagen als Ziel gewählt werden.</td><td>Positiv</td></tr>
+                <tr><th scope="row">Fortgebildet</th><td>Der Beitrag ist um 200&nbsp;€ erhöht.</td><td>Neutral</td></tr>
+                <tr><th scope="row">Verbeamtet</th><td>Kann nicht gekündigt werden.</td><td>Neutral</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="rules-source-note">Zusammengefasst aus „Die offiziellen Regeln des MWG-Sammelkartenspiels“, Version 2026.2.2. Regeländerungen und genauere Kartentexte können diese Zusammenfassung überholen.</p>
+
+        <section class="rules-section rules-pdf-download" aria-labelledby="rules-pdf-title">
+          <div>
+            <p class="rules-pdf-kicker">Zum Nachlesen</p>
+            <h2 id="rules-pdf-title">Offizielles Regelwerk</h2>
+            <p>Hier findest du das vollständige PDF, auf dem diese Zusammenfassung basiert.</p>
+          </div>
+          <a class="rules-pdf-link" href="Regeln%20MWGTCG%20%282026.2.2%29.pdf" download>
+            <span aria-hidden="true">↓</span>
+            PDF herunterladen
+            <small>Regeln MWGTCG · Version 2026.2.2</small>
+          </a>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2027 <span>MWG Abiturjahrgang 2027</span> · Kein kommerzielles Angebot · Ausgabe nur an der Schule</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

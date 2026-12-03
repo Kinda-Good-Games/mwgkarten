@@ -14,6 +14,7 @@
   <div class="nav-links">
     <a onclick="showPage('home')" id="nav-home" class="active">Startseite</a>
     <a onclick="showPage('news')" id="nav-news">News</a>
+    <a onclick="showPage('rules')" id="nav-rules">Spielregeln</a>
     <a onclick="showPage('cards')" id="nav-cards">Alle Karten</a>
     <a onclick="showPage('tournament')" id="nav-tournament">Turnier</a>
     <a onclick="showPage('spielen')" id="nav-spielen">Spielen</a>
@@ -23,7 +24,7 @@
 
 <div class="page visible" id="page-home">
 
-  <section class="home-video-section" aria-label="MWG Karten Trailer">
+  <section class="home-video-section" data-section-id="home-trailer" aria-label="MWG Karten Trailer">
     <video class="home-video" autoplay muted playsinline loop preload="auto">
       <source src="assets/MWGKarten.mp4" type="video/mp4" />
     </video>
@@ -31,7 +32,7 @@
   </section>
 
   <!-- Hero -->
-  <section class="hero">
+  <section class="hero" data-section-id="home-hero">
     <div class="hero-bg"></div>
     <div class="home-card-whirl" id="homeCardWhirl" aria-hidden="true"></div>
     <div class="hero-ornament"></div>
@@ -53,13 +54,17 @@
         </div>
       </div>
       <div class="hero-cta-row">
+        <button class="btn btn-primary order-product-button" onclick="showPage('order')">🎴 Produkte bestellen</button>
+        <a class="btn btn-outline" href="packs.html?product=booster-packs">Booster-Pack-Inhalt ansehen →</a>
         <button class="btn btn-outline" onclick="showPage('cards')">Alle Karten ansehen →</button>
         <button class="btn btn-outline" onclick="showPage('news')">Neuigkeiten lesen →</button>
       </div>
     </div>
   </section>
 
-  <section class="news-teaser">
+  <section class="sale-schedule-shell" data-section-id="home-sales-schedule" data-recurring-sale-schedule hidden aria-live="polite"></section>
+
+  <section class="news-teaser" data-section-id="home-news-teaser">
     <div class="news-teaser-card" id="homeNewsTeaser">
       <div class="news-teaser-kicker">Neuigkeiten</div>
       <div class="news-teaser-head">
@@ -71,7 +76,7 @@
   </section>
 
   <!-- Features -->
-  <div class="section">
+  <div class="section" data-section-id="home-features">
     <p class="section-label">Das Spiel</p>
     <h2 class="section-title">Was steckt dahinter?</h2>
     <div class="section-rule"></div>
@@ -110,7 +115,7 @@
   </div>
 
   <!-- About strip -->
-  <div class="about-strip" id="homeImportantInfo">
+  <div class="about-strip" id="homeImportantInfo" data-section-id="home-important-info">
     <div class="about-inner">
       <p class="section-label">Wichtige Info</p>
       <h2 class="section-title" style="margin-bottom:1.2rem">Ausgabe an der Schule</h2>
@@ -146,7 +151,7 @@
         </div>
       </div> -->
       <div style="margin-top:2.5rem;">
-        <button class="btn btn-primary order-product-button" hidden onclick="showPage('order')">Jetzt Produkte reservieren →</button>
+        <button class="btn btn-primary order-product-button" onclick="showPage('order')">Jetzt Produkte reservieren →</button>
       </div>
     </div>
   </div>

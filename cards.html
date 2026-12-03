@@ -14,6 +14,7 @@
   <div class="nav-links">
     <a onclick="showPage('home')" id="nav-home">Startseite</a>
     <a onclick="showPage('news')" id="nav-news">News</a>
+    <a onclick="showPage('rules')" id="nav-rules">Spielregeln</a>
     <a onclick="showPage('cards')" id="nav-cards" class="active">Alle Karten</a>
     <a onclick="showPage('tournament')" id="nav-tournament">Turnier</a>
     <a onclick="showPage('spielen')" id="nav-spielen">Spielen</a>
@@ -22,11 +23,16 @@
 </nav>
 
 <div class="page visible" id="page-cards">
+  <div data-section-id="cards-main">
   <div class="cards-header">
     <p class="section-label">Kartenalbum</p>
     <h2 class="section-title">Alle Karten</h2>
     <div class="section-rule"></div>
-    <p class="preview-notice">Alles befindet sich momentan in der Vorschau. Weitere Karten werden nach und nach enthüllt.</p>
+    <p class="preview-notice" id="cardsPreviewNotice">Alles befindet sich momentan in der Vorschau. Weitere Karten werden nach und nach enthüllt.</p>
+    <div class="card-status-legend" aria-label="Statuskennzeichnungen">
+      <span class="card-status-badge card-status-badge-owned"><span aria-hidden="true">✓</span> Erhalten</span>
+      <span class="card-status-badge card-status-badge-favorite"><span aria-hidden="true">★</span> Favorit</span>
+    </div>
   </div>
 
   <div class="cards-filter-shell">
@@ -82,6 +88,7 @@
     <div class="big-icon">🔍</div>
     <p>Keine Karten gefunden</p>
     <small>Versuch einen anderen Suchbegriff.</small>
+  </div>
   </div>
 </div>
 
